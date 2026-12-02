@@ -177,7 +177,7 @@ def main():
     if not remaining or remaining[0] not in OPERATIONS:
         if remaining in ([], ["--help"], ["-h"]):
             print("Use --home PATH before the command. Commands:", ", ".join(sorted(OPERATIONS)))
-            print("Read commands: status, chats, messages, search, inbox, favorites")
+            print("Read commands: status, chats, messages, search, inbox, favorites, export-chatlab")
             return 0
         return reader.main(remaining)
     import storage

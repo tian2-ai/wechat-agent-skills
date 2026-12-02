@@ -62,6 +62,15 @@ python scripts/wechat_agent.py inbox --kind link
 
 可直接查询本地文字消息。媒体或非文本记录保留类型及来源。想备份客户端已下载的媒体，首次及以后同步加 `--media-dir /path/to/account/msg`。数据库和媒体目录分开指定，媒体对象按 SHA-256 去重。语音转写、图片解码及消息到附件的逐条精确关联仍需各类处理工具，不能从对象存在推定已经解析。
 
+需要把一个会话交给 ChatLab 或另一个 agent 做分析时，先用 `chats` 确认会话 ID，再写到本机的新文件。
+
+```sh
+python scripts/wechat_agent.py export-chatlab --chat filehelper --since 2026-11-01 --output ./filehelper.jsonl
+clb validate ./filehelper.jsonl --json
+```
+
+导出遵循 [ChatLab JSONL 0.0.2 格式](https://github.com/ChatLab/ChatLab/blob/main/docs/cn/standard/chatlab-format.md)。日期按 Asia/Shanghai 解释，起日包含，止日排除。同一会话在多个账号出现时加 `--account`。消息带稳定 ID，按时间升序写出，原文件存在时拒绝覆盖。`--metadata-only` 省略正文，账号、会话名和参与者标识仍在文件里。默认文本按查询入口规则做脱敏和空白整理，其他消息保留类型及时间。附件实体、原始 XML 和密钥由现有归档管理。导出目录应在支持硬链接的本机文件系统上，例如 APFS 或 NTFS。
+
 公众号文章用 `clip`。从网页实际读到正文后保存稳定命名的 Markdown。指定 vault 目录会另外写入 `WeChat Articles`，回读通过后才更新指定的文件传输助手回执。原生收藏只读展示，仍可用可用的文章链接整理到 vault。
 
 ```sh

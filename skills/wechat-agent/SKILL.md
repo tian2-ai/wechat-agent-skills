@@ -21,6 +21,7 @@ description: 从本人或明确授权的桌面微信建立本地归档，按会�
 | 首次接入 Apple Silicon Mac | 用 [wechat-key-local](../wechat-key-local/SKILL.md) 校验已有密钥或建立私有配置。拿到配置路径后用归档命令 `doctor`、`sync`、`check`。 |
 | 已有密钥配置或明文 SQLite 快照 | 按 [安装与导入参考](references/start.md) 选择 `--wx-config` 或 `--plain`。`doctor` 检查文件及映射，实际导入和产物验证分别用 `sync`、`check`。 |
 | 查询消息 | `chats --name NAME` 查候选，选定精确 ID 后用 `messages --chat ID` 或 `search TERM --chat ID`。跨会话搜索给 `--since YYYY-MM-DD`，消息游标与原筛选条件一起使用。 |
+| 导出一个会话 | `export-chatlab --chat ID --output PATH.jsonl` 写出 ChatLab 格式。可限定账号和日期，用 `--metadata-only` 省略正文。 |
 | 读收藏和待处理项 | `favorites --links` 读微信原生收藏，`inbox --kind link --status pending` 读文件传输助手的文章卡片，两者保留各自来源，可用 `--offset` 分页。 |
 | 剪藏一篇公众号文章 | `clip URL` 保存本地 Markdown，`--vault PATH` 同时写入指定的 Obsidian vault。若返回 `needs_browser`，让使用者正常打开原网页并保存已显示的正文，再用 `--html FILE` 续取。只有存在匹配的待处理项时才传 `--inbox-id ID`。 |
 | 归档附件、校验备份和恢复 | `sync --media-dir PATH` 收录已下载的媒体。使用 `backup NEW_DIR`、`verify-backup DIR`、`--home NEW_LOCAL_PATH restore DIR`，再运行 `check` 回读。 |

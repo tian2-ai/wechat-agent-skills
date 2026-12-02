@@ -142,7 +142,7 @@ def day_start(value):
     return int(datetime.combine(parsed, clock_time.min, TZ).timestamp())
 
 
-def message_page(db, args):
+def message_scope(db, args):
     where, values = [], []
     if args.account:
         where.append("account = ?")
@@ -161,6 +161,11 @@ def message_page(db, args):
         values.append(day_start(args.until))
     if args.since and args.until and day_start(args.since) >= day_start(args.until):
         raise ValueError("--until must be after --since")
+    return where, values
+
+
+def message_page(db, args):
+    where, values = message_scope(db, args)
     if args.command == "search":
         # Literal search is predictable for Chinese phrases and punctuation.
         where.extend(["(local_type & 4294967295) = 1", "instr(content, ?) > 0"])
@@ -289,6 +294,13 @@ def main(argv=None):
         if name == "favorites":
             command.add_argument("--include-text", action="store_true")
             command.add_argument("--links", action="store_true")
+    export = sub.add_parser("export-chatlab", help="Export one conversation as a local ChatLab JSONL file")
+    export.add_argument("--chat", required=True, help="Exact conversation ID from chats")
+    export.add_argument("--account")
+    export.add_argument("--since", help="Inclusive YYYY-MM-DD in Asia/Shanghai")
+    export.add_argument("--until", help="Exclusive YYYY-MM-DD in Asia/Shanghai")
+    export.add_argument("--output", required=True, type=Path, help="New .jsonl file in an existing directory")
+    export.add_argument("--metadata-only", action="store_true", help="Omit message bodies")
     args = parser.parse_args(argv)
     if hasattr(args, "limit") and not 1 <= args.limit <= 100:
         parser.error("--limit must be 1–100")
@@ -317,6 +329,10 @@ def run(args):
         return favorites(args)
     with closing(connect("archive.db")) as db:
         db.execute("BEGIN")
+        if args.command == "export-chatlab":
+            from chatlab_export import export_chatlab
+
+            return export_chatlab(db, args)
         meta = archive_meta(db)
         if args.command == "status":
             result = status(db)

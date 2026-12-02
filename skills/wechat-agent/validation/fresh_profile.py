@@ -110,6 +110,22 @@ with tempfile.TemporaryDirectory(prefix="wechat-agent-fresh-") as temp:
     assert search[0]["text"] == "新用户验收" and search[0]["server_id"] == "9007199254740993"
     cursor = call(base, "messages", "--chat", chat, "--limit", "1")["next_cursor"]
     assert call(base, "messages", "--chat", chat, "--limit", "1", "--cursor", cursor)["items"][0]["id"] == search[0]["id"]
+    export = area / "chatlab.jsonl"
+    command = ("export-chatlab", "--chat", chat, "--output", export)
+    assert call(base, *command, "--since", "2026-11-30", "--until", "2026-12-01")["messages"] == 2
+    records = [json.loads(line) for line in export.read_text(encoding="utf-8").splitlines()]
+    assert records[0]["meta"]["ownerId"] == me
+    assert [(row["platformMessageId"], row["type"], row["content"]) for row in records if row["_type"] == "message"] == [
+        ("9007199254740993", 0, "新用户验收"), ("9007199254740994", 7, None),
+    ]
+    original_export = export.read_bytes()
+    assert "already exists" in call(base, *command, ok=False)["error"]
+    assert export.read_bytes() == original_export
+    private_export = area / "chatlab-metadata.jsonl"
+    assert call(base, "export-chatlab", "--chat", chat, "--metadata-only", "--output", private_export)["messages"] == 2
+    private_records = private_export.read_text(encoding="utf-8").splitlines()
+    assert json.loads(private_records[0])["meta"]["sourceSessionId"] == records[0]["meta"]["sourceSessionId"]
+    assert all("新用户验收" not in line for line in private_records)
     assert call(base, "favorites", "--links")["items"][0]["article_url"] == URL
     item = call(base, "inbox", "--kind", "link")["items"][0]
     assert item["article_url"] == URL
