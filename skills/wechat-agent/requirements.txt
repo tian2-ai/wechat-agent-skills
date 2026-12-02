@@ -1,0 +1,5 @@
+pycryptodome==3.24.1
+zstandard==0.25.0
+requests==2.32.5
+beautifulsoup4==4.15.0
+tzdata==2026.6
