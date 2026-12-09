@@ -80,6 +80,18 @@ python scripts/wechat_agent.py clip 'ARTICLE_URL' --html /path/to/saved.html --v
 
 普通读取遇验证页时，在浏览器正常打开并按页面提示完成验证，将已显示正文的网页保存为 HTML。保存内容须含 `#js_content` 和与原链接相符的 `og:url` 或 `canonical`。短链接和长链接当前需要在接入前由用户或 Agent 确认成同一种形式。正文捕获版保存文字和来源，图片完整归档、阅读摘要、跨设备同步分别验收。用户在 Obsidian 写的内容可以另写笔记，或在复制出来的卡片上继续整理。重复导入保留已有修改。
 
+## 批量剪藏已保存的正文
+
+把浏览器中已经打开的公众号正文保存为 HTML，集中到一个目录。该目录第一层的 `.html` 和 `.htm` 会逐个处理。在已有归档上运行。
+
+```sh
+python scripts/wechat_agent.py --home /path/to/archive clip-batch --html-dir /path/to/saved-pages --vault /path/to/vault --match-inbox
+```
+
+省略 `--vault` 只写本地归档，省略 `--match-inbox` 时只剪藏。指定 `--match-inbox` 后，仅在正文和指定目标写入并核验成功后，才更新同账号文件传输助手里与文章身份一致的待处理卡片。相同文章使用同一个 Markdown 文件。批处理离线运行，保存正文文字和来源。
+
+看 `by_status` 和逐页的 `items` 确认结果。验证页、缺失正文或存在冲突的文章标识需要单独处理。有失败项时命令返回非零状态，成功项已经保存，可以在补齐页面后重跑。
+
 ## 备份、恢复和定时
 
 日常重复 `sync` 用已有稳定消息 ID 去重，可由用户自己的计划任务运行。用同一台机器验证 `check` 的消息、最新导入及附件记录，备份输出以 `verify-backup` 实测为准。默认安装只提供命令，定时周期和存储路径由使用者配置。

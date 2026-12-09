@@ -6,13 +6,13 @@
 
 ## 第一次接入
 
-在自己的电脑装好桌面微信并登录。从项目的 Releases 下载完整 ZIP，解压后保留 `skills/` 里的三个同级文件夹。你可以把它们复制进 agent 的 skill 目录，也可以让 agent 直接从解压目录调用脚本。
+### 直接发链接给 Agent
 
-如果想让 agent 全程操作，可以把下面这段话连同解压路径交给它。
+把项目链接发给能联网并在本机运行命令的 agent，请它按发布说明下载最新版、校验 ZIP 并安装。可以直接复制 [首页的配置指令](../README.md#把链接发给-agent)。遇到微信登录、多个账号选择或系统权限确认时，按界面处理即可。结束后核对 agent 报告的归档路径和实际读回消息数。
 
-> 请接入我这台电脑上已登录的微信。先确认系统和账号目录，能复用本机密钥就先验证。每个账号用独立的归档目录。完成后告诉我校验过多少个库、实际读回多少条消息，以及用了哪个归档目录。需要我扫码、确认系统权限或选择账号时再叫我。密钥和聊天原文留在本机。
+### 手动安装
 
-以下命令从解压后的根目录运行。示例使用 Python 3.12 和已登录的桌面微信。
+在自己的电脑装好桌面微信并登录，从项目的 Releases 下载完整 ZIP，解压后保留 `skills/` 里的三个同级文件夹。可从解压目录调用脚本，也可放进所用 agent 支持的 skill 目录。以下命令从解压根目录运行，示例使用 Python 3.12。
 
 ### Windows x64
 
@@ -65,6 +65,12 @@ WX_CONFIG='/absolute/path/to/verified/config.json'
 
 找群聊时先用 `chats` 核对会话，再带返回的 `chat` ID 查消息。需要下一页时把返回的 `next_cursor` 原样交给相同的查询条件。原生收藏和文件传输助手是两个来源。一个适合回找已收藏的内容，一个适合处理转发给自己的文章和文件。
 
+需要做时间趋势、参与者或主题分析时，可以把选定会话导出到本机，再交给支持 ChatLab 的工具。按需加 `--metadata-only` 省略正文，保留时间、消息类型和参与者标识。
+
+```powershell
+& $Py $Agent --home $Archive export-chatlab --chat filehelper --since 2026-11-01 --output ".\filehelper.jsonl"
+```
+
 ## 把公众号文章放进 Obsidian
 
 从收藏或待处理列表选一个公众号地址，先让 agent 尝试读取正文。把示例路径替换成自己的 vault。
@@ -82,6 +88,14 @@ $Vault = "C:\path\to\your\ObsidianVault"
 ```
 
 成功后在 vault 的 `WeChat Articles` 里打开 Markdown，核对标题、来源和正文。如果原文来自文件传输助手的文章卡片，可在命令末尾加上 `--inbox-id ITEM_ID`。只有正文已经写入并核验，队列中的该项才会更新为已完成。微信原生收藏保留在客户端，笔记是你的独立副本。
+
+平时可以先用 `inbox --kind link --status pending` 找待处理文章。处理多篇时，把已在浏览器显示正文的页面保存到同一个目录，批量剪藏并更新匹配的待处理项。
+
+```powershell
+& $Py $Agent --home $Archive clip-batch --html-dir ".\saved-pages" --vault $Vault --match-inbox
+```
+
+结果中的 `by_status` 汇总成功、需要浏览器验证和文章身份不明等状态。修正失败页面后可以重跑。省略 `--match-inbox` 只保存正文。 [批处理详情](../skills/wechat-agent/references/start.md#批量剪藏已保存的正文)
 
 ## 备份和恢复
 

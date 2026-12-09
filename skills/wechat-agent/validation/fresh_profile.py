@@ -136,6 +136,19 @@ with tempfile.TemporaryDirectory(prefix="wechat-agent-fresh-") as temp:
     html.write_text(f'<link rel="canonical" href="{URL}"><h1 id="activity-name">测试文章</h1><div id="js_content">独立资料内容。</div>', encoding="utf-8")
     vault = area / "vault"
     vault.mkdir()
+    pages = area / "pages"
+    pages.mkdir()
+    (pages / "01-verification.html").write_text("<p>安全验证</p>", encoding="utf-8")
+    (pages / "02-saved.html").write_bytes(html.read_bytes())
+    (pages / "03-again.htm").write_bytes(html.read_bytes())
+    (pages / "04-unknown.html").write_text('<title>测试</title><div id="js_content">缺少来源。</div>', encoding="utf-8")
+    batch_command = ("clip-batch", "--html-dir", pages, "--vault", vault)
+    batch = call(base, *batch_command, ok=False)
+    assert batch["by_status"] == {"needs_browser": 1, "captured": 2, "identity_mismatch": 1}
+    assert batch["article_notes"] == 1 and batch["inbox_receipts"] == 0
+    assert call(base, "inbox", "--kind", "link")["total"] == 1
+    assert call(base, *batch_command, "--match-inbox", ok=False)["inbox_receipts"] == 1
+    assert call(base, *batch_command, "--match-inbox", ok=False)["inbox_receipts"] == 0
     note = call(base, "clip", URL, "--html", html, "--vault", vault, "--inbox-id", item["id"])
     assert Path(note["vault_note"]).is_file()
     assert call(base, "clip", URL, "--html", html, "--vault", vault, "--inbox-id", item["id"])["note_sha256"] == note["note_sha256"]
@@ -153,4 +166,5 @@ with tempfile.TemporaryDirectory(prefix="wechat-agent-fresh-") as temp:
     assert "checksum" in call(base, "verify-backup", backup, ok=False)["error"]
     print(json.dumps({"encrypted_fixture": first["database_files"], "wrong_key_refused": True,
                       "replay_messages": 2, "restore_files": proof["verified_files"],
-                      "restored_article_receipt": 1, "tampered_backup_refused": True}))
+                      "restored_article_receipt": 1, "tampered_backup_refused": True,
+                      "chatlab_messages": 2, "batch_status": batch["by_status"], "batch_article_notes": 1}))
