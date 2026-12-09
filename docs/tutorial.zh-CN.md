@@ -2,7 +2,7 @@
 
 想找同事上周发来的文件，或者把收藏里的公众号文章整理到 Obsidian，可以先把桌面微信能看到的资料存成一个本地归档。以后让 agent 按时间、会话或关键词查询，找到的结果能回到原会话里核对。
 
-这套安装包有三个 skill。Windows 和 Apple Silicon Mac 各用一个取钥 skill，后面的导入、查询、剪藏和备份都由 `wechat-agent` 完成。
+Windows 和 Apple Silicon Mac 各用一个取钥 skill，后面的导入、查询、剪藏和备份都由 `wechat-agent` 完成。想从手机微信派任务、收结果，可再用 `wechat-task-bridge`。
 
 ## 第一次接入
 
@@ -12,7 +12,7 @@
 
 ### 手动安装
 
-在自己的电脑装好桌面微信并登录，从项目的 Releases 下载完整 ZIP，解压后保留 `skills/` 里的三个同级文件夹。可从解压目录调用脚本，也可放进所用 agent 支持的 skill 目录。以下命令从解压根目录运行，示例使用 Python 3.12。
+在自己的电脑装好桌面微信并登录，从项目的 Releases 下载完整 ZIP，解压后保留 `skills/` 里的同级文件夹。可从解压目录调用脚本，也可放进所用 agent 支持的 skill 目录。以下命令从解压根目录运行，示例使用 Python 3.12。
 
 ### Windows x64
 
@@ -96,6 +96,10 @@ $Vault = "C:\path\to\your\ObsidianVault"
 ```
 
 结果中的 `by_status` 汇总成功、需要浏览器验证和文章身份不明等状态。修正失败页面后可以重跑。省略 `--match-inbox` 只保存正文。 [批处理详情](../skills/wechat-agent/references/start.md#批量剪藏已保存的正文)
+
+## 从微信给 Agent 派任务
+
+用自己的微信配对 Hermes 的手机机器人，从机器人私聊发消息并收回结果。需要让 Agent 查询本机归档时，按教程添加只读 MCP。先测试简单任务的往返，再核对归档查询结果。 [Hermes 微信接入步骤](../skills/wechat-task-bridge/references/hermes.md)
 
 ## 备份和恢复
 

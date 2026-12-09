@@ -29,6 +29,7 @@
 | 把一篇公众号文章存进 Obsidian | 核验文章来源与正文，保存 Markdown。遇到微信验证页，可在浏览器完成验证后用保存的 HTML 续取。 |
 | 一起整理多篇已保存的文章 | 离线批量读入浏览器保存的正文，合并重复文章，按需更新文件传输助手里的待办。 |
 | 给已有聊天和附件做备份 | 归档已经下载的文件，按内容 SHA-256 去重。生成备份清单，支持在新目录实际恢复并核对。 |
+| 在手机微信里给 Agent 派任务 | 用 Hermes 官方 Weixin 通道接收任务并回复机器人私聊。需要查历史时，可选接入本机只读归档。 [微信任务入口](skills/wechat-task-bridge/SKILL.md) |
 
 ## 快速上手
 
@@ -40,9 +41,13 @@
 >
 > 请在这台电脑安装这套 skill，接入我当前登录的桌面微信。下载最新版 ZIP 并核对 SHA-256，按操作系统选择接入方式，为这个账号建立独立的本地归档。导入后运行 `check`，告诉我实际读回的消息数和归档路径。需要我登录、选择账号或确认系统权限时再叫我。密钥和聊天原文只在本机处理。
 
+如果主要想在手机上派任务，可以把下面这段和同一链接一起发给 Agent。
+
+> 请用 `wechat-task-bridge` 接入我的 Hermes 微信机器人。优先检查现有通道，需要扫码时叫我。请用一条简单任务验证手机发出、Agent 执行、原私聊收到结果。如果我还需要查历史，再接入一个账号的只读归档。
+
 ### 自己跑命令
 
-准备已登录的桌面微信和 Python 3.12，从 [Releases](https://github.com/tian2-ai/wechat-agent-skills/releases/latest) 下载完整 ZIP，保留 `skills/` 内的三个同级目录。以下 Windows PowerShell 命令从解压根目录运行，为当前账号建立独立归档。
+准备已登录的桌面微信和 Python 3.12，从 [Releases](https://github.com/tian2-ai/wechat-agent-skills/releases/latest) 下载完整 ZIP，保留 `skills/` 内的同级目录。以下 Windows PowerShell 命令从解压根目录运行，为当前账号建立独立归档。
 
 ```powershell
 py -3.12 -m venv .venv
@@ -95,13 +100,14 @@ flowchart TD
 3. **从归档取用。** 查询命令输出可供 agent 使用的 JSON。收藏和文件传输助手保留各自的来源。剪藏时可以指定对应的待处理项，正文通过校验并写入笔记后，该项才会更新。
 4. **给恢复留证据。** 备份为已归档的内容生成文件摘要清单，再通过校验和独立恢复确认数据可读。活动库和密钥留在本机，备份位置由你指定。
 
-## 安装包里的三个 skill
+## 安装包里的 skill
 
 | Skill | 什么时候用 |
 | --- | --- |
 | [`wechat-key-windows`](skills/wechat-key-windows/SKILL.md) | Windows x64 首次接入、逐库校验或复用密钥。 |
 | [`wechat-key-local`](skills/wechat-key-local/SKILL.md) | Apple Silicon Mac 首次接入和校验。 |
 | [`wechat-agent`](skills/wechat-agent/SKILL.md) | 日常导入、检索、剪藏、附件归档和验证备份。 |
+| [`wechat-task-bridge`](skills/wechat-task-bridge/SKILL.md) | 可选。把手机微信机器人接入 Hermes，并以只读方式对接一个本机归档。 |
 
 查阅 [实现与支持范围](skills/wechat-agent/references/implementation.md)，了解各种输入、归档隔离、去重方式和发布边界。
 
