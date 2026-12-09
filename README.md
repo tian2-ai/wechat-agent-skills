@@ -1,15 +1,114 @@
-# WeChat Agent Skills
+<p align="center">
+  <img src="docs/assets/wechat-agent-cover.jpg" width="840" alt="A mint glass chat bubble above neatly stacked archive plates">
+</p>
 
-用自己的桌面微信建一个本地归档。Agent 可以查询本机已同步的聊天和收藏，核对文件传输助手里的待处理资料，把能读到正文的公众号文章保存成 Obsidian 笔记。
+<h1 align="center">WeChat Agent Skills</h1>
 
-从 [GitHub Releases](https://github.com/tian2-ai/wechat-agent-skills/releases/tag/v0.4.2) 下载完整安装包，按 [中文教程](docs/tutorial.zh-CN.md) 完成第一次接入。
+<p align="center"><strong>把桌面微信变成一个能搜索、能剪藏、能恢复的本地资料库。</strong></p>
+<p align="center">Local WeChat archives for agents · Search chats · Clip to Obsidian · Verify backups</p>
 
-| Skill | 用途 |
+<p align="center">
+  <a href="https://github.com/tian2-ai/wechat-agent-skills/releases/latest"><strong>下载完整安装包</strong></a>
+  <span> · </span>
+  <a href="docs/tutorial.zh-CN.md"><strong>读中文教程</strong></a>
+  <span> · </span>
+  <a href="#怎么工作的">看工作原理</a>
+</p>
+
+<p align="center"><code>Windows x64</code> · <code>Apple Silicon Mac</code> · <code>Python 3.12</code></p>
+
+想找某个群上周发的报名信息，或把文件传输助手里的公众号文章整理到 Obsidian？先把桌面微信已经同步的资料导入 SQLite。之后你可以在终端查询，也可以让能运行本地命令的 agent 帮你找，并按会话和时间回原处核对。
+
+## 能帮你做什么
+
+| 你想做的事 | 对应功能 |
 | --- | --- |
-| [wechat-key-windows](skills/wechat-key-windows/SKILL.md) | Windows x64 取钥、校验和归档交接 |
-| [wechat-key-local](skills/wechat-key-local/SKILL.md) | Apple Silicon Mac 本机取钥和校验 |
-| [wechat-agent](skills/wechat-agent/SKILL.md) | 本地导入、只读查询、文章剪藏、附件归档及备份恢复 |
+| 找回某个群或联系人的消息 | 按会话、关键词和日期查询，结果支持分页，也可只看元数据。 |
+| 整理发给自己的资料 | 分别读取微信原生收藏和文件传输助手，查看待处理的文章链接和文件记录。 |
+| 把一篇公众号文章存进 Obsidian | 核验文章来源与正文，保存 Markdown。遇到微信验证页，可在浏览器完成验证后用保存的 HTML 续取。 |
+| 给已有聊天和附件做备份 | 归档已经下载的文件，按内容 SHA-256 去重。生成备份清单，支持在新目录实际恢复并核对。 |
 
-Windows x64 已通过真实账号首次取钥、消息回读和独立恢复。Apple Silicon 已验证现有密钥校验及归档，首次捕获请以本机预检为准。教程列出了使用独立样本验证的功能和还需要实机验证的场景。
+## 快速上手
 
-安装包包含 skill、源码、教程及生成测试样本的脚本。只接入本人或明确授权的账号数据。密钥、聊天备份和 Obsidian 笔记保留在你指定的本地或备份位置。Mac 包内附 [上游来源和许可](skills/wechat-key-local/scripts/vendor/SOURCE.md)。Windows 使用 [固定版本的上游工具](https://github.com/TheRaptors/wechat-cli/releases/tag/v0.2.6)，安装包内不含该可执行文件。
+**准备** 本机已登录的桌面微信、Python 3.12，以及从 [Releases](https://github.com/tian2-ai/wechat-agent-skills/releases/latest) 下载并解压的完整 ZIP。保留 `skills/` 内的三个同级目录。使用多个微信账号时，每个账号选一个独立的归档目录。
+
+### 交给 agent
+
+把下面这段话和解压路径一起给 agent。
+
+> 请用这个安装包接入我当前登录的桌面微信。先确认操作系统和账号，已有密钥就验证并复用。给这个账号建立独立归档，跑一次导入和检查，再告诉我实际读回的消息数量和归档路径。需要我登录、选择账号或确认系统权限时再叫我。密钥和聊天原文只在本机处理。
+
+### 自己跑命令
+
+以下命令从解压根目录运行。Windows PowerShell 示例会为当前账号建立一个独立归档。
+
+```powershell
+py -3.12 -m venv .venv
+$Py = ".\.venv\Scripts\python.exe"
+$Agent = ".\skills\wechat-agent\scripts\wechat_agent.py"
+$Keys = ".\skills\wechat-key-windows\scripts\wechat_keys_win.py"
+$Archive = Join-Path $env:LOCALAPPDATA "wechat-personal\archive"
+
+& $Py -m pip install -r ".\skills\wechat-agent\requirements.txt"
+& $Py $Keys doctor
+& $Py $Keys onboard --request-uac --archive-home $Archive
+& $Py $Agent --home $Archive check
+```
+
+**Apple Silicon Mac** 先按 [Mac 取钥说明](skills/wechat-key-local/SKILL.md) 验证现有密钥或完成首次接入，再用返回的配置路径导入。 [Mac 完整命令](docs/tutorial.zh-CN.md#apple-silicon-mac)
+
+看到 `check` 成功并读回消息后，就可以查询了。下面的 PowerShell 示例沿用上面定义的变量。
+
+```powershell
+& $Py $Agent --home $Archive chats --name "文件传输助手"
+& $Py $Agent --home $Archive messages --chat filehelper --limit 10
+& $Py $Agent --home $Archive search "报名" --since 2026-11-01 --limit 10
+& $Py $Agent --home $Archive favorites --links
+& $Py $Agent --home $Archive inbox --kind link --status pending
+```
+
+剪藏、附件同步、备份和恢复各有可直接运行的例子。 [继续读中文教程](docs/tutorial.zh-CN.md) · [完整命令参考](skills/wechat-agent/references/start.md)
+
+## 怎么工作的
+
+```mermaid
+flowchart TD
+    desktop["桌面微信 · 已同步到本机的数据"]
+    keys["平台接入 · 校验账号与密钥"]
+    sync["只读快照 · 导入并验证"]
+    db["本机 SQLite · 每个账号独立归档"]
+    query["消息、收藏和文件传输助手"]
+    clip["公众号 Markdown · Obsidian"]
+    backup["备份清单 · 校验与独立恢复"]
+
+    desktop --> keys --> sync --> db
+    db --> query
+    query --> clip
+    db --> backup
+    clip --> backup
+```
+
+1. **按平台接入。** Windows 和 Apple Silicon Mac 各有一个 skill。优先校验可复用的密钥，随后把对应账号的数据目录交给归档命令。
+2. **导入只读快照。** 在本机读取微信数据库及已提交的写入日志，校验数据后导入 SQLite。查找时使用归档副本。带稳定微信消息 ID 的记录按账号、会话和消息标识识别，重跑同一批数据不会重复增加记录。
+3. **从归档取用。** 查询命令输出可供 agent 使用的 JSON。收藏和文件传输助手保留各自的来源。剪藏时可以指定对应的待处理项，正文通过校验并写入笔记后，该项才会更新。
+4. **给恢复留证据。** 备份为已归档的内容生成文件摘要清单，再通过校验和独立恢复确认数据可读。活动库和密钥留在本机，备份位置由你指定。
+
+## 安装包里的三个 skill
+
+| Skill | 什么时候用 |
+| --- | --- |
+| [`wechat-key-windows`](skills/wechat-key-windows/SKILL.md) | Windows x64 首次接入、逐库校验或复用密钥。 |
+| [`wechat-key-local`](skills/wechat-key-local/SKILL.md) | Apple Silicon Mac 首次接入和校验。 |
+| [`wechat-agent`](skills/wechat-agent/SKILL.md) | 日常导入、检索、剪藏、附件归档和验证备份。 |
+
+## 使用前常见问题
+
+**能同步手机里的全部历史吗？** 归档只覆盖桌面微信已同步且在本机可读的数据。要归档更早的记录，先在微信里把需要的历史同步到电脑。附件实体需要事先下载到本机。
+
+**聊天会传到云上吗？** 导入、查询和备份都由本机工具处理。在线剪藏会请求文章网页。你选用的 agent 是否会把查询结果送到模型服务，取决于 agent 自身的配置。请把归档和备份视为含私人资料的可读文件，存到有访问控制的位置。
+
+**哪些能力经过了实测？** Windows x64 已用真实账号验证首次取钥、查询、收藏、文件传输助手文字消息、重跑去重和备份恢复。Apple Silicon 已验证已有密钥校验及导入。附件字节恢复、HTML 续取和 Obsidian 回执已用独立样本验收。真实微信附件卡片、公众号正文和交互式 UAC 以目标环境的实际结果为准。 [验收说明](docs/tutorial.zh-CN.md#这个版本测过什么)
+
+**遇到问题怎么反馈？** 欢迎提交系统、微信版本、运行命令和脱敏后的报错，方便复现。 [提交 Issue](https://github.com/tian2-ai/wechat-agent-skills/issues/new)
+
+本项目是独立工具，适用于本人或明确授权的账号数据。 [Mac 上游来源与许可](skills/wechat-key-local/scripts/vendor/SOURCE.md) · [Windows 使用的固定上游版本](https://github.com/TheRaptors/wechat-cli/releases/tag/v0.2.6)
