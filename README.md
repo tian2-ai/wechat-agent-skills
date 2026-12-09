@@ -101,6 +101,8 @@ flowchart TD
 | [`wechat-key-local`](skills/wechat-key-local/SKILL.md) | Apple Silicon Mac 首次接入和校验。 |
 | [`wechat-agent`](skills/wechat-agent/SKILL.md) | 日常导入、检索、剪藏、附件归档和验证备份。 |
 
+查阅 [实现与支持范围](skills/wechat-agent/references/implementation.md)，了解各种输入、归档隔离、去重方式和发布边界。
+
 ## 使用前常见问题
 
 **能同步手机里的全部历史吗？** 归档只覆盖桌面微信已同步且在本机可读的数据。要归档更早的记录，先在微信里把需要的历史同步到电脑。附件实体需要事先下载到本机。

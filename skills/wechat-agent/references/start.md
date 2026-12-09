@@ -4,9 +4,9 @@
 
 ## 安装
 
-把文件夹放进所用 Agent 的 skill 目录。Codex 可放 `~/.agents/skills/wechat-agent`，Hermes 可放自己的 `skills` 目录或已配置的额外 skill 路径。每次直接运行命令也可从解压目录操作。
+解压后保留 `skills/` 内的同级文件夹。可从解压目录运行，或把它们安装到所用 agent 支持的 skill 目录。以下示例先进入 `skills/wechat-agent`，并从该目录运行。
 
-在解压目录创建 Python 3.9 或更新版本的专用环境。macOS/Linux 示例。
+为 `wechat-agent` 创建 Python 3.12 虚拟环境。macOS/Linux 示例。
 
 ```sh
 python3 -m venv .venv
@@ -22,12 +22,12 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe scripts\wechat_agent.py sources
 ```
 
-下文以 `python scripts/wechat_agent.py` 代指上述环境里的 Python。无需原作者的主机、NAS、Obsidian 路径或其他本地 skill。
+下文以 `python scripts/wechat_agent.py` 表示使用上述虚拟环境运行。命令按当前使用者选择的账号、路径和存储位置配置。多账号时，在归档命令的子命令前传入对应的 `--home PATH`。
 
 ## 第一次获取自己的密钥
 
 1. 在自己的桌面微信登录，确认对话已在本机可见。运行 `sources` 查看常用路径下的账号候选。路径可手动选定，需指向本账号的 `db_storage`，其下应有 `message/message_*.db`。
-2. Windows x64 使用同包的 [Windows 取钥 skill](../../wechat-key-windows/SKILL.md)。在桌面微信已登录且 Python 环境就绪时，agent 可直接运行 `python ../wechat-key-windows/scripts/wechat_keys_win.py onboard --request-uac`。它先验证并复用本机有效密钥，缺密钥时再调用固定版本的工具。正常取钥后直接建库和回读。只有账号选择、微信登录或 UAC 提示会暂停等待使用者。
+2. Windows x64 使用同包的 [Windows 取钥 skill](../../wechat-key-windows/SKILL.md)。在桌面微信已登录且 Python 环境就绪时，agent 可直接运行 `python ../wechat-key-windows/scripts/wechat_keys_win.py onboard --request-uac --archive-home PATH`。它先验证并复用本机有效密钥，缺密钥时再调用固定版本的工具。正常取钥后直接建库和回读。只有账号选择、微信登录或 UAC 提示会暂停等待使用者。
 3. Apple Silicon Mac 优先用同包的 `wechat-key-local`。在本机终端运行它的 `doctor`，确认账号目录，正常退出桌面微信，再按该 skill 的 `capture` 命令启动临时副本。用户处理登录或系统提示后，脚本自动写出验证过的密钥配置。将返回的 `config` 路径用于下方命令。参见 [Mac 取钥 skill](../../wechat-key-local/SKILL.md)。
 4. Linux、Intel Mac 或非标准微信目录先确认上游工具兼容性。已有本账号的兼容密钥映射或 SQLite 明文快照时可直接接入。不同仓库的密钥格式可能不同。
 

@@ -6,7 +6,7 @@
 
 ## 第一次接入
 
-在自己的电脑装好桌面微信并登录。去 [Releases](https://github.com/tian2-ai/wechat-agent-skills/releases/tag/v0.4.2) 下载 `wechat-agent-skills-v0.4.2.zip`，解压后保留 `skills/` 里的三个同级文件夹。你可以把它们复制进 agent 的 skill 目录，也可以让 agent 直接从解压目录调用脚本。
+在自己的电脑装好桌面微信并登录。从项目的 Releases 下载完整 ZIP，解压后保留 `skills/` 里的三个同级文件夹。你可以把它们复制进 agent 的 skill 目录，也可以让 agent 直接从解压目录调用脚本。
 
 如果想让 agent 全程操作，可以把下面这段话连同解压路径交给它。
 
