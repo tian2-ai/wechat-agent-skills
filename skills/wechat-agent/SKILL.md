@@ -5,7 +5,7 @@ description: 从本人或明确授权的桌面微信建立本地归档，按会�
 
 # 微信 Agent
 
-通过 `scripts/wechat_agent.py` 操作本地归档。这个入口负责导入、查询、剪藏和备份。首次需要建立密钥配置时，按系统调用同包的一个平台 skill。
+通过 `scripts/wechat_agent.py` 操作本地归档。这个入口负责导入、查询、剪藏和备份。Android 已授权的可读导出走 [wechat-android](../wechat-android/SKILL.md)，共用同账号的消息、对象、收件箱和备份。桌面首次需要建立密钥配置时，按系统调用同包的一个平台 skill。
 
 ## 开始前
 
@@ -17,9 +17,10 @@ description: 从本人或明确授权的桌面微信建立本地归档，按会�
 
 | 任务 | 怎样处理 |
 | --- | --- |
+| Android 平板归档 | 用 [wechat-android](../wechat-android/SKILL.md) 导入可读导出，查询该端的联系人、收藏、推送与消息级附件。普通消息在此查询。 |
 | 首次接入 Windows x64 | 用 [wechat-key-windows](../wechat-key-windows/SKILL.md)。已有密钥先验证，成功后可直接交接归档。给它传 `--archive-home PATH` 指向该账号的归档。 |
 | 首次接入 Apple Silicon Mac | 用 [wechat-key-local](../wechat-key-local/SKILL.md) 校验已有密钥或建立私有配置。拿到配置路径后用归档命令 `doctor`、`sync`、`check`。 |
-| 已有密钥配置或明文 SQLite 快照 | 按 [安装与导入参考](references/start.md) 选择 `--wx-config` 或 `--plain`。`doctor` 检查文件及映射，实际导入和产物验证分别用 `sync`、`check`。 |
+| 已有桌面密钥配置或桌面明文 SQLite 快照 | 按 [安装与导入参考](references/start.md) 选择 `--wx-config` 或 `--plain`。`doctor` 检查文件及映射，实际导入和产物验证分别用 `sync`、`check`。 |
 | 查询消息 | `chats --name NAME` 查候选，选定精确 ID 后用 `messages --chat ID` 或 `search TERM --chat ID`。跨会话搜索给 `--since YYYY-MM-DD`，消息游标与原筛选条件一起使用。 |
 | 从手机微信发任务并收结果 | 使用可选的 [wechat-task-bridge](../wechat-task-bridge/SKILL.md)，复用 Hermes 官方微信通道。有查归档需求时再接入只读 MCP。 |
 | 导出一个会话 | `export-chatlab --chat ID --output PATH.jsonl` 写出 ChatLab 格式。可限定账号和日期，用 `--metadata-only` 省略正文。 |

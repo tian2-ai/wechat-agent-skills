@@ -1,11 +1,12 @@
 from contextlib import closing
-import base64,hashlib,json,sqlite3,zstandard
+import base64,hashlib,json,sqlite3
 
 def decode_body(v):
  if v is None:return ''
  if isinstance(v,str):return v
  v=bytes(v)
  if v.startswith(b'\x28\xb5\x2f\xfd'):
+  import zstandard
   v=zstandard.ZstdDecompressor().decompressobj().decompress(v)
  return v.decode('utf-8',errors='replace')
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android 微信归档"
+  short_description: "从已授权的 Android 微信可读快照归档消息、收藏和附件"
+  default_prompt: "使用 $wechat-android 验证我的可读快照并核对附件状态。"

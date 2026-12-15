@@ -1,6 +1,6 @@
 # 安装与首次取钥
 
-发给新用户时提供整个安装包，其中 `wechat-agent` 负责归档，`wechat-key-local` 和 `wechat-key-windows` 负责各平台首次取钥。里面的测试数据均由测试程序生成。每个人从自己的桌面微信账号开始。
+发给新用户时提供整个安装包，其中 `wechat-agent` 负责归档，`wechat-key-local` 和 `wechat-key-windows` 负责各平台首次取钥。里面的测试数据均由测试程序生成。以下为桌面接入。Android 可读导出直接按 [wechat-android](../../wechat-android/SKILL.md) 处理，保留同级目录。
 
 ## 安装
 

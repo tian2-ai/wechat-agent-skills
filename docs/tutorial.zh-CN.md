@@ -2,7 +2,7 @@
 
 想找同事上周发来的文件，或者把收藏里的公众号文章整理到 Obsidian，可以先把桌面微信能看到的资料存成一个本地归档。以后让 agent 按时间、会话或关键词查询，找到的结果能回到原会话里核对。
 
-Windows 和 Apple Silicon Mac 各用一个取钥 skill，后面的导入、查询、剪藏和备份都由 `wechat-agent` 完成。想从手机微信派任务、收结果，可再用 `wechat-task-bridge`。
+已有 Android 可读快照可直接从 [平板归档](#android-平板归档) 开始。Windows 和 Apple Silicon Mac 各用一个取钥 skill，后面的导入、查询、剪藏和备份都由 `wechat-agent` 完成。想从手机微信派任务、收结果，可再用 `wechat-task-bridge`。
 
 ## 第一次接入
 
@@ -13,6 +13,29 @@ Windows 和 Apple Silicon Mac 各用一个取钥 skill，后面的导入、查�
 ### 手动安装
 
 在自己的电脑装好桌面微信并登录，从项目的 Releases 下载完整 ZIP，解压后保留 `skills/` 里的同级文件夹。可从解压目录调用脚本，也可放进所用 agent 支持的 skill 目录。以下命令从解压根目录运行，示例使用 Python 3.12。
+
+### Android 平板归档
+
+只需要同级的 `wechat-android` 和 `wechat-agent`。在 macOS 或 Linux 的解压根目录，使用带 SQLite 和上海时区数据的 Python 3.9+。先用临时样本实测，无需微信账号或额外 Python 包。
+
+```sh
+python3 skills/wechat-android/scripts/selftest.py
+```
+
+想逐条看结果，按 [最短示例](../skills/wechat-android/SKILL.md#导入和核对) 生成演示目录。查看文件卡片时用消息 ID 查附件，区分原件和预览。再把演示目录换成你有权读取的[三库导出与媒体目录](../skills/wechat-android/references/export.md)。工具从现成明文副本开始。没有导出、无法确认账号或格式不符时，先停止并请本地导出方核对，切勿把私有文件传到 GitHub。
+
+使用真实数据时先把下列四个变量设为导出目录、独立本地归档目录、内部账号 ID 和精确会话 ID。已有桌面归档先备份，确认内部账号一致才共用目录。
+
+```sh
+A=skills/wechat-android/scripts/wechat_android.py
+W=skills/wechat-agent/scripts/wechat_agent.py
+python3 "$A" --home "${ARCHIVE:?}" sync --account "${ACCOUNT:?}" --bundle "${BUNDLE:?}"
+python3 "$A" --home "$ARCHIVE" check
+python3 "$W" --home "$ARCHIVE" messages --chat "${CHAT:?}" --metadata-only
+python3 "$A" --home "$ARCHIVE" attachments --chat "$CHAT" --status archived
+```
+
+有新批次或迟到的文件，重跑同一来源。用 Android 命令的 `contacts`、`favorites` 和 `pushes` 查该端独有数据。普通消息可直接用下文的 `wechat-agent` 查询和导出。查看[平板开关、故障处理和独立恢复](../skills/wechat-android/references/operations.md)。
 
 ### Windows x64
 
@@ -123,6 +146,8 @@ $Restored = Join-Path $env:LOCALAPPDATA "wechat-personal\restore-check"
 核对恢复后的消息数量和附件对象。也可以把备份目标设为权限受控的 NAS 路径。备份含可读的聊天和附件，密钥文件存放在独立的本机配置目录。GitHub Releases 只用来下载工具。
 
 ## 这个版本测过什么
+
+v0.7.0 的 Android 自测使用合成 SQLite 数据，涵盖 WAL、账号与来源隔离、撤回、重放、原件与缩略图、迟到附件、VFS、拒绝越界、对象校验和恢复。没有连接真实客户端，也不保证所有版本的原生表能直接导入。
 
 Windows x64 已用真实微信账号验证首次取钥、消息查询与去重、原生收藏、文件传输助手文字消息，以及归档备份和恢复。已在普通桌面用户下验证现有密钥复用。附件字节校验、Obsidian 笔记和文章回执恢复已用独立样本跑通。真实微信附件卡片、实际公众号正文和交互式 UAC 仍需按目标环境验收。Mac 已验证已有密钥与归档接入，首次捕获受本机微信版本、登录状态和系统提示影响。
 
