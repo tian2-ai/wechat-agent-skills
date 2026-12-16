@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android 微信发送"
+  short_description: "在已授权的 Android 微信会话发送文字、图片和文件并核对结果"
+  default_prompt: "请用 $wechat-android-send 在我指定的 Android 微信会话准备发送，并按授权核对收件人和发送结果。"

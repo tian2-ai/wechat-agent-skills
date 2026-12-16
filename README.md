@@ -15,7 +15,7 @@
   <a href="#怎么工作的">看工作原理</a>
 </p>
 
-<p align="center"><code>v0.7.0</code> · <code>Android 可读导出</code> · <code>Windows x64</code> · <code>Apple Silicon Mac</code> · <code>Python 3.12</code></p>
+<p align="center"><code>v0.8.0</code> · <code>Android 归档与发送</code> · <code>Windows x64</code> · <code>Apple Silicon Mac</code> · <code>Python 3.12</code></p>
 
 想找某个群上周发的报名信息，或把文件传输助手里的公众号文章整理到 Obsidian？先把桌面微信已经同步的资料导入 SQLite。之后你可以在终端查询，也可以让能运行本地命令的 agent 帮你找，并按会话和时间回原处核对。
 
@@ -24,6 +24,7 @@
 | 你想做的事 | 对应功能 |
 | --- | --- |
 | 归档 Android 平板上的消息和附件 | [wechat-android](skills/wechat-android/SKILL.md) 读取已授权的三库导出，按消息区分缩略图、原件和待补文件，可合并同账号的桌面归档。 |
+| 用 Android 微信发文字、图片或文件 | [wechat-android-send](skills/wechat-android-send/SKILL.md) 在已授权设备上核对单个会话和内容，限制为一次点击，支持回查归档。 |
 | 找回某个群或联系人的消息 | 按会话、关键词和日期查询，结果支持分页，也可只看元数据。 |
 | 导出一个会话做分析 | 按账号和日期导出 ChatLab JSONL，保留稳定消息 ID，也可以只导元数据。 |
 | 整理发给自己的资料 | 分别读取微信原生收藏和文件传输助手，查看待处理的文章链接和文件记录。 |
@@ -43,6 +44,16 @@ python3 skills/wechat-android/scripts/selftest.py
 ```
 
 处理自己的数据前先读 [Android 教程](docs/tutorial.zh-CN.md#android-平板归档) 和 [导出契约](skills/wechat-android/references/export.md)。本工具需要已授权、可读且一致的本地导出，不连接设备或解密。可以让 Agent 先跑自测，再核对导出与目标归档是否属于同一账号。
+
+### Android 微信发送
+
+先在解压目录做离线自测。它不会连接设备、改剪贴板或发送消息。
+
+```sh
+python3 skills/wechat-android-send/scripts/selftest.py
+```
+
+[操作说明](skills/wechat-android-send/references/usage.md) 覆盖中文多行文字、照片、普通附件、发送前核对和断线后查证。实际发送需要已授权的 Android 设备、微信前台和能观察界面的操作者。仅授权预览时，使用 `plan` 即可。接入归档不会触发发送。
 
 ### 把链接发给 Agent
 
@@ -119,6 +130,7 @@ flowchart TD
 | [`wechat-key-windows`](skills/wechat-key-windows/SKILL.md) | Windows x64 首次接入、逐库校验或复用密钥。 |
 | [`wechat-key-local`](skills/wechat-key-local/SKILL.md) | Apple Silicon Mac 首次接入和校验。 |
 | [`wechat-android`](skills/wechat-android/SKILL.md) | 导入 Android 可读快照、分离推送、查询联系人和收藏、核对消息附件。 |
+| [`wechat-android-send`](skills/wechat-android-send/SKILL.md) | 经授权在指定 Android 会话发送单条文字、单张图片或一个文件，保留本机防重记录。 |
 | [`wechat-agent`](skills/wechat-agent/SKILL.md) | 日常导入、检索、剪藏、附件归档和验证备份。 |
 | [`wechat-task-bridge`](skills/wechat-task-bridge/SKILL.md) | 可选。把手机微信机器人接入 Hermes，并以只读方式对接一个本机归档。 |
 
@@ -130,7 +142,7 @@ flowchart TD
 
 **聊天会传到云上吗？** 导入、查询和备份都由本机工具处理。在线剪藏会请求文章网页。你选用的 agent 是否会把查询结果送到模型服务，取决于 agent 自身的配置。请把归档和备份视为含私人资料的可读文件，存到有访问控制的位置。
 
-**哪些能力经过了实测？** Android 导入、查询和恢复使用合成快照验收，设备导出需自行核对。Windows x64 已用真实账号验证首次取钥、查询、收藏、文件传输助手文字消息、重跑去重和备份恢复。Apple Silicon 已验证已有密钥校验及导入。附件字节恢复、HTML 续取和 Obsidian 回执已用独立样本验收。真实微信附件卡片、公众号正文和交互式 UAC 以目标环境的实际结果为准。 [验收说明](docs/tutorial.zh-CN.md#这个版本测过什么)
+**哪些能力经过了实测？** 发送技能通过离线模拟和Android 模拟器的前台只读检查。发布脚本未对真实会话执行发送。Android 导入、查询和恢复使用合成快照验收，设备导出需自行核对。Windows x64 已用真实账号验证首次取钥、查询、收藏、文件传输助手文字消息、重跑去重和备份恢复。Apple Silicon 已验证已有密钥校验及导入。附件字节恢复、HTML 续取和 Obsidian 回执已用独立样本验收。真实微信附件卡片、公众号正文和交互式 UAC 以目标环境的实际结果为准。 [验收说明](docs/tutorial.zh-CN.md#这个版本测过什么)
 
 **遇到问题怎么反馈？** 欢迎提交系统、微信版本、运行命令和脱敏后的报错，方便复现。 [提交 Issue](https://github.com/tian2-ai/wechat-agent-skills/issues/new)
 
